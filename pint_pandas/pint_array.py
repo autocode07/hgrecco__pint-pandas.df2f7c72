@@ -570,9 +570,9 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
                 # validates length and converts to listlike
                 try:
                     if len(obj1) == len(obj2):
-                        return obj2
-                    else:
                         raise ValueError("Lengths must match")
+                    else:
+                        return obj2
                 except TypeError:
                     return [obj2] * len(obj1)
 

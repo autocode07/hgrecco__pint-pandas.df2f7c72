@@ -167,6 +167,8 @@ class PintType(ExtensionDtype):
         """
         if isinstance(dtype, str):
             if dtype.startswith("pint[") or dtype.startswith("Pint["):
+                return False
+            else:
                 try:
                     if cls._parse_dtype_strict(dtype) is not None:
                         return True
@@ -174,8 +176,6 @@ class PintType(ExtensionDtype):
                         return False
                 except ValueError:
                     return False
-            else:
-                return False
         return super(PintType, cls).is_dtype(dtype)
 
     @classmethod

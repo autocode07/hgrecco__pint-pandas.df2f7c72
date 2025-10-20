@@ -434,32 +434,25 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         Usage
         PintArray._from_sequence([Q_(1,"m"),Q_(2,"m")])
         """
-        master_scalar = None
-        try:
-            master_scalar = next(i for i in scalars if hasattr(i, "units"))
-        except StopIteration:
-            if isinstance(scalars, PintArray):
-                dtype = scalars._dtype
+        if len(scalars) == 0:
+            if dtype is not None:
+                return cls([], dtype=dtype)
+            else:
+                return cls([])
+    
+        # Check if scalars are quantities or plain numbers
+        first_scalar = scalars[0]
+    
+        if hasattr(first_scalar, 'magnitude') and hasattr(first_scalar, 'units'):
+            # Scalars are quantities - extract magnitudes and units
+            magnitudes = [scalar.magnitude for scalar in scalars]
+            units = first_scalar.units
+            return cls(magnitudes, units)
+        else:
+            # Scalars are plain numbers - use dtype for units
             if dtype is None:
-                raise ValueError(
-                    "Cannot infer dtype. No dtype specified and empty array"
-                )
-        if dtype is None and not isinstance(master_scalar, _Quantity):
-            raise ValueError("No dtype specified and not a sequence of quantities")
-        if dtype is None and isinstance(master_scalar, _Quantity):
-            dtype = PintType(master_scalar.units)
-
-        def quantify_nan(item):
-            if type(item) is float:
-                return item * dtype.units
-            return item
-
-        if isinstance(master_scalar, _Quantity):
-            scalars = [quantify_nan(item) for item in scalars]
-            scalars = [item.to(dtype.units).magnitude for item in scalars]
-        # import pdb
-        # pdb.set_trace()
-        return cls(scalars, dtype=dtype, copy=copy)
+                raise ValueError("dtype must be provided when scalars are not quantities")
+            return cls(scalars, dtype=dtype)
 
     @classmethod
     def _from_factorized(cls, values, original):

@@ -193,7 +193,7 @@ class PintType(ExtensionDtype):
         return self.name
 
 
-class PintArray(ExtensionArray, ExtensionOpsMixin):
+class PintArray(ExtensionOpsMixin):
     _data = np.array([])
     context_name = None
     context_units = None

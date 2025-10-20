@@ -566,56 +566,34 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         """
 
         def _binop(self, other):
-            def validate_length(obj1, obj2):
-                # validates length and converts to listlike
-                try:
-                    if len(obj1) == len(obj2):
-                        return obj2
-                    else:
-                        raise ValueError("Lengths must match")
-                except TypeError:
-                    return [obj2] * len(obj1)
-
             def convert_values(param):
-                # convert to a quantity or listlike
-                if isinstance(param, cls):
+                if isinstance(param, PintArray):
                     return param.quantity
-                elif isinstance(param, _Quantity):
-                    return param
-                elif is_list_like(param) and isinstance(param[0], _Quantity):
-                    return type(param[0])([p.magnitude for p in param], param[0].units)
                 else:
                     return param
 
-            if isinstance(other, Series):
+            if isinstance(other, (ABCDataFrame, ABCSeries, ABCIndexClass)):
                 return NotImplemented
-            lvalues = self.quantity
-            other = validate_length(lvalues, other)
+
+            lvalues = convert_values(self)
             rvalues = convert_values(other)
-            # Pint quantities may only be exponented by single values, not arrays.
-            # Reduce single value arrays to single value to allow power ops
-            if isinstance(rvalues, _Quantity):
-                if len(set(np.array(rvalues.data))) == 1:
-                    rvalues = rvalues[0]
-            elif len(set(np.array(rvalues))) == 1:
-                rvalues = rvalues[0]
-            # If the operator is not defined for the underlying objects,
-            # a TypeError should be raised
-            res = op(lvalues, rvalues)
-
-            if op.__name__ == "divmod":
-                return (
-                    cls.from_1darray_quantity(res[0]),
-                    cls.from_1darray_quantity(res[1]),
-                )
-
+    
+            # Perform the operation
+            result = op(lvalues, rvalues)
+    
             if coerce_to_dtype:
+                # Try to return a PintArray
                 try:
-                    res = cls.from_1darray_quantity(res)
-                except TypeError:
-                    pass
-
-            return res
+                    if hasattr(result, 'magnitude') and hasattr(result, 'units'):
+                        # It's a Pint quantity
+                        return PintArray.from_1darray_quantity(result)
+                    else:
+                        # It's likely a dimensionless result or boolean array
+                        return result
+                except:
+                    return result
+            else:
+                return result
 
         op_name = f"__{op}__"
         return set_function_name(_binop, op_name, cls)

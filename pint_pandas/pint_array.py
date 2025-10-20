@@ -407,13 +407,8 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         return PintArray(result, dtype=self.dtype)
 
     def copy(self, deep=False):
-        data = self._data
-        if deep:
-            data = copy.deepcopy(data)
-        else:
-            data = data.copy()
-
-        return type(self)(data, dtype=self.dtype)
+        """TODO: Implement this function"""
+        pass
 
     @classmethod
     def _concat_same_type(cls, to_concat):

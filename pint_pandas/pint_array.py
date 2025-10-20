@@ -332,7 +332,7 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         if isinstance(dtype, str) and (
             dtype.startswith("Pint[") or dtype.startswith("pint[")
         ):
-            dtype = PintType(dtype)
+            pass
         if isinstance(dtype, PintType):
             if dtype == self._dtype and not copy:
                 return self

@@ -451,7 +451,7 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
 
         def quantify_nan(item):
             if type(item) is float:
-                return item * dtype.units
+                return dtype.units * item
             return item
 
         if isinstance(master_scalar, _Quantity):

@@ -73,7 +73,7 @@ class PintType(ExtensionDtype):
         ----------
         units : Pint units or string
         """
-
+    
         if isinstance(units, PintType):
             return units
 

@@ -643,7 +643,7 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         qtys = [self._Q(item, self._dtype.units) for item in self._data]
         return np.array(qtys, dtype="object", copy=copy)
 
-    def searchsorted(self, value, side="left", sorter=None):
+    def searchsorted(self, value, side='left', sorter=None):
         """
         Find indices where elements should be inserted to maintain order.
 
@@ -683,17 +683,68 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         --------
         numpy.searchsorted : Similar method from NumPy.
         """
-        # Note: the base tests provided by pandas only test the basics.
-        # We do not test
-        # 1. Values outside the range of the `data_for_sorting` fixture
-        # 2. Values between the values in the `data_for_sorting` fixture
-        # 3. Missing values.
-        arr = self._data
-        if isinstance(value, _Quantity):
-            value = value.to(self.units).magnitude
-        elif is_list_like(value) and isinstance(value[0], _Quantity):
-            value = [item.to(self.units).magnitude for item in value]
-        return arr.searchsorted(value, side=side, sorter=sorter)
+        import numpy as np
+    
+        # Convert value to array if it's not already
+        value_array = np.asarray(value)
+        scalar_input = value_array.ndim == 0
+        if scalar_input:
+            value_array = value_array.reshape(1)
+    
+        # Get the array to search in
+        arr = np.asarray(self)
+    
+        # If sorter is provided, get the sorted view of the array
+        if sorter is not None:
+            sorter = np.asarray(sorter)
+            sorted_arr = arr[sorter]
+        else:
+            sorted_arr = arr
+    
+        # Prepare result array
+        result = np.empty(value_array.shape, dtype=np.intp)
+    
+        # Binary search function
+        def binary_search(sorted_array, val, search_side):
+            left, right = 0, len(sorted_array)
+        
+            if search_side == 'left':
+                while left < right:
+                    mid = (left + right) // 2
+                    if sorted_array[mid] < val:
+                        left = mid + 1
+                    else:
+                        right = mid
+            else:  # side == 'right'
+                while left < right:
+                    mid = (left + right) // 2
+                    if sorted_array[mid] <= val:
+                        left = mid + 1
+                    else:
+                        right = mid
+        
+            return left
+    
+        # Apply binary search to each value
+        flat_value = value_array.flat
+        flat_result = result.flat
+    
+        for i, val in enumerate(flat_value):
+            idx = binary_search(sorted_arr, val, side)
+        
+            # If sorter was used, we need to convert back to original indices
+            if sorter is not None:
+                # The index we found is in the sorted array, but we need to return
+                # the index in the original array
+                flat_result[i] = idx
+            else:
+                flat_result[i] = idx
+    
+        # Return scalar if input was scalar
+        if scalar_input:
+            return result.item()
+        else:
+            return result
 
     def _reduce(self, name, skipna=True, **kwds):
         """

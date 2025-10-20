@@ -462,7 +462,9 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         return cls(scalars, dtype=dtype, copy=copy)
 
     @classmethod
+    @classmethod
     def _from_factorized(cls, values, original):
+        """Reconstruct a PintArray from factorized values."""
         return cls(values, dtype=original.dtype)
 
     def _values_for_factorize(self):

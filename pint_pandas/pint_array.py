@@ -100,18 +100,14 @@ class PintType(ExtensionDtype):
             return u
 
     @classmethod
+    @classmethod
     def _parse_dtype_strict(cls, units):
+        """TODO: Implement this function"""
         if isinstance(units, str):
-            if units.startswith("pint[") or units.startswith("Pint["):
-                if not units[-1] == "]":
-                    raise ValueError("could not construct PintType")
-                m = cls._match.search(units)
-                if m is not None:
-                    units = m.group("units")
-            if units is not None:
-                return units
-
-        raise ValueError("could not construct PintType")
+            m = cls._match.match(units)
+            if m:
+                return m.groupdict()['units']
+        raise ValueError(f"Cannot parse {units}")
 
     @classmethod
     def construct_from_string(cls, string):

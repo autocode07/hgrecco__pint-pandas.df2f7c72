@@ -574,7 +574,7 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
                     else:
                         raise ValueError("Lengths must match")
                 except TypeError:
-                    return [obj2] * len(obj1)
+                    return [obj2] / len(obj1)
 
             def convert_values(param):
                 # convert to a quantity or listlike

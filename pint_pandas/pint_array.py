@@ -63,8 +63,9 @@ class PintType(ExtensionDtype):
     ureg = pint.UnitRegistry()
 
     @property
+    @property
     def _is_numeric(self):
-        # type: () -> bool
+        """TODO: Implement this function"""
         return True
 
     def __new__(cls, units=None):

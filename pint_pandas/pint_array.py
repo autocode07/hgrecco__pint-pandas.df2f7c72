@@ -148,10 +148,6 @@ class PintType(ExtensionDtype):
     def na_value(self):
         return self.ureg.Quantity(np.nan, self.units)
 
-    def __hash__(self):
-        # make myself hashable
-        return hash(str(self))
-
     def __eq__(self, other):
         try:
             other = PintType(other)

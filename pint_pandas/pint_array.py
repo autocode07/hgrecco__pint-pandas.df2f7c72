@@ -219,14 +219,13 @@ class PintArray(ExtensionArray, ExtensionOpsMixin):
         return self._dtype
 
     def __len__(self):
-        # type: () -> int
         """Length of this array
 
         Returns
         -------
         length : int
         """
-        return len(self._data)
+        return len(self.data)
 
     def __getitem__(self, item):
         # type (Any) -> Any
